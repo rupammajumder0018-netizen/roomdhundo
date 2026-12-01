@@ -1081,6 +1081,68 @@ export async function fetchUserAgentApplication(userId) {
  *
  * @returns {Promise<{ data: Array<Object>|null, error: Error|null }>}
  */
+/**
+ * Loads company income entries, oldest first, for the economy graph.
+ *
+ * @returns {Promise<{ data: Array<Object>|null, error: Error|null }>}
+ */
+export async function fetchPlatformIncome() {
+  if (!supabase) {
+    return {
+      data: null,
+      error: new Error("[Roomdhundo] Supabase client is not configured."),
+    };
+  }
+
+  const { data, error } = await supabase
+    .from("platform_income")
+    .select("id, amount, received_on, note, created_at")
+    .order("received_on", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  return { data: data || [], error };
+}
+
+/**
+ * Records money received by the company.
+ *
+ * @param {Object} params
+ * @param {number|string} params.amount Amount in rupees
+ * @param {string} params.receivedOn ISO date (YYYY-MM-DD)
+ * @param {string} [params.note]
+ * @returns {Promise<{ success: boolean, data: Object|null, error: Error|null }>}
+ */
+export async function addPlatformIncome({ amount, receivedOn, note }) {
+  const rupees = Math.round(Number(amount));
+  if (!Number.isFinite(rupees) || rupees <= 0) {
+    return { success: false, data: null, error: new Error("Enter an amount greater than 0.") };
+  }
+  if (!receivedOn) {
+    return { success: false, data: null, error: new Error("Choose the date the money was received.") };
+  }
+  if (!supabase) {
+    return {
+      success: false,
+      data: null,
+      error: new Error("[Roomdhundo] Supabase client is not configured."),
+    };
+  }
+
+  const { data: userData } = await supabase.auth.getUser();
+  const { data, error } = await supabase
+    .from("platform_income")
+    .insert({
+      amount: rupees,
+      received_on: receivedOn,
+      note: note?.trim() || null,
+      created_by: userData?.user?.id || null,
+    })
+    .select("id, amount, received_on, note, created_at")
+    .single();
+
+  return { success: !error, data: data || null, error };
+}
+
 export async function fetchAdminEconomyDeals() {
   if (!supabase) {
     return {

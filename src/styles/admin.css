@@ -1710,6 +1710,100 @@ html[data-theme="dark"] .agent-waiting-card {
   }
 }
 
+/* Economy income graph */
+.economy-panel {
+  margin-bottom: 18px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--rd-surface, #123044);
+  border: 1px solid var(--rd-border, rgba(255, 255, 255, 0.08));
+}
+
+.economy-panel-head h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  color: var(--rd-text, #f4fbff);
+}
+
+.economy-panel-head p {
+  margin: 0 0 16px;
+  color: var(--rd-muted, #93b4c9);
+  font-size: 13px;
+}
+
+.economy-income-form {
+  display: grid;
+  grid-template-columns: 160px 170px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+
+.economy-income-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rd-muted, #93b4c9);
+}
+
+.economy-income-form input {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--rd-border, #2b5d72);
+  background: var(--rd-bg, #102a3a);
+  color: var(--rd-text, #e9fff3);
+  font-size: 14px;
+}
+
+.economy-chart-card {
+  overflow-x: auto;
+}
+
+.economy-chart {
+  width: 100%;
+  min-width: 520px;
+  height: auto;
+  display: block;
+}
+
+.economy-chart-line {
+  fill: none;
+  stroke: #57cc99;
+  stroke-width: 2.5;
+}
+
+.economy-chart-dot {
+  fill: #e9fff3;
+  stroke: #57cc99;
+  stroke-width: 2;
+}
+
+.economy-chart-grid {
+  stroke: rgba(233, 255, 243, 0.12);
+  stroke-width: 1;
+}
+
+.economy-chart-label {
+  fill: #d7f6ea;
+  font-size: 11px;
+}
+
+.economy-chart-empty {
+  margin: 0;
+  padding: 28px 8px;
+  text-align: center;
+  color: var(--rd-muted, #93b4c9);
+}
+
+@media (max-width: 800px) {
+  .economy-income-form {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Registered profiles directory */
 .profiles-summary {
   display: grid;
