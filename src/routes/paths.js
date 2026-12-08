@@ -11,6 +11,8 @@ export const PATHS = {
   HOTEL_ROOM: "/hotel-room/:roomId",
   PAYMENT: "/payment",
   POLICIES: "/policies",
+  CLEANING: "/cleaning",
+  CLEANING_BOOK: "/cleaning/:serviceId",
 
   // Authentication Routes
   LOGIN: "/login",
@@ -39,6 +41,7 @@ export const PATHS = {
   ADMIN_PROPERTY_EDIT: "/admin/properties/:propertyId/edit",
   ADMIN_PROFILES: "/admin/profiles",
   ADMIN_ENQUIRIES: "/admin/enquiries",
+  ADMIN_CLEANING: "/admin/cleaning",
   ADMIN_HOTEL_BOOKINGS: "/admin/hotel-bookings",
   ADMIN_AGENTS: "/admin/agents",
   ADMIN_REVIEWS: "/admin/reviews",

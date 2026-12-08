@@ -543,18 +543,30 @@ html[data-theme="dark"] .admin-override-card {
 .home-subcategory-chips-bar {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
   gap: 8px;
-  margin-top: 14px;
-  padding: 4px 10px;
+  width: 100%;
+  max-width: 920px;
+  margin: 14px auto 0;
+  padding: 4px 2px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.home-subcategory-chips-bar::-webkit-scrollbar {
+  display: none;
 }
 
 .home-subcat-chip {
-  padding: 6px 14px;
+  flex-shrink: 0;
+  padding: 8px 14px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
   background: var(--rd-surface, #ffffff);
   color: var(--rd-text, #22577a);
   border: 1px solid var(--rd-border, #c6ead9);

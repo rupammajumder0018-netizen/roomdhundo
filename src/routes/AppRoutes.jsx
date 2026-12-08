@@ -5,6 +5,8 @@ import HomePage from "../pages/HomePage.jsx";
 import SearchPage from "../pages/SearchPage.jsx";
 import PropertyDetailsPage from "../pages/PropertyDetailsPage.jsx";
 import PoliciesPage from "../pages/PoliciesPage.jsx";
+import CleaningPage from "../pages/cleaning/CleaningPage.jsx";
+import CleaningBookingPage from "../pages/cleaning/CleaningBookingPage.jsx";
 import NotFoundPage from "../pages/NotFoundPage.jsx";
 
 // Auth Pages
@@ -42,6 +44,7 @@ import AdminHotelBookingsPage from "../pages/admin/AdminHotelBookingsPage.jsx";
 import AdminUsersPage from "../pages/admin/AdminUsersPage.jsx";
 import AdminAgentsPage from "../pages/admin/AdminAgentsPage.jsx";
 import AdminEnquiriesPage from "../pages/admin/AdminEnquiriesPage.jsx";
+import AdminCleaningPage from "../pages/admin/AdminCleaningPage.jsx";
 import AdminReviewsPage from "../pages/admin/AdminReviewsPage.jsx";
 import AdminEconomyPage from "../pages/admin/AdminEconomyPage.jsx";
 import AdminSettingsPage from "../pages/admin/AdminSettingsPage.jsx";
@@ -68,6 +71,8 @@ export function AppRoutes() {
         <Route path={PATHS.PAYMENT} element={<PaymentPage />} />
         <Route path="/payment/:bookingId" element={<PaymentPage />} />
         <Route path={PATHS.POLICIES} element={<PoliciesPage />} />
+        <Route path={PATHS.CLEANING} element={<CleaningPage />} />
+        <Route path={PATHS.CLEANING_BOOK} element={<CleaningBookingPage />} />
 
         {/* Authentication Routes */}
         <Route
@@ -219,6 +224,7 @@ export function AppRoutes() {
           <Route path="profiles" element={<AdminUsersPage />} />
           <Route path="agents" element={<AdminAgentsPage />} />
           <Route path="enquiries" element={<AdminEnquiriesPage />} />
+          <Route path="cleaning" element={<AdminCleaningPage />} />
           <Route path="reviews" element={<AdminReviewsPage />} />
           <Route path="economy" element={<AdminEconomyPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />

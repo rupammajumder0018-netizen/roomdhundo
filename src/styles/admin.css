@@ -1802,6 +1802,47 @@ html[data-theme="dark"] .agent-waiting-card {
   .economy-income-form {
     grid-template-columns: 1fr;
   }
+
+  .cleaning-admin-table thead {
+    display: none;
+  }
+
+  .cleaning-admin-table,
+  .cleaning-admin-table tbody,
+  .cleaning-admin-table tr,
+  .cleaning-admin-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .cleaning-admin-table tr {
+    padding: 8px 0 12px;
+    border-bottom: 1px solid var(--rd-border, rgba(198, 234, 217, 0.6));
+  }
+
+  .cleaning-admin-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 6px 14px;
+    border: none;
+    text-align: right;
+  }
+
+  .cleaning-admin-table td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: left;
+    color: var(--rd-muted, #3a6f86);
+  }
+
+  .cleaning-admin-table .table-actions {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
 }
 
 /* Registered profiles directory */

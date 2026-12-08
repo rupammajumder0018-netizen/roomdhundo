@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Sparkles } from "lucide-react";
 import {
   fetchPublishedProperties,
   fetchApprovedAgents,
@@ -31,7 +32,7 @@ export function HomePage() {
   const [isLoading, setIsLoading] = useState(true);
 
   // Filters State
-  const [activeCategory, setActiveCategory] = useState("all");
+  const [activeCategory, setActiveCategory] = useState("pg_hostels");
   const [selectedSubcategories, setSelectedSubcategories] = useState(["All"]);
   const [flatOffer, setFlatOffer] = useState("rent");
   const [searchQuery, setSearchQuery] = useState("");
@@ -126,11 +127,9 @@ export function HomePage() {
     const query = searchQuery.trim();
     const sp = new URLSearchParams();
     if (query) sp.set("q", query);
-    if (activeCategory !== "all") {
-      sp.set("category", activeCategory);
-      if (!selectedSubcategories.includes("All") && selectedSubcategories.length > 0) {
-        sp.set("sub", selectedSubcategories.join(","));
-      }
+    sp.set("category", activeCategory);
+    if (!selectedSubcategories.includes("All") && selectedSubcategories.length > 0) {
+      sp.set("sub", selectedSubcategories.join(","));
     }
     navigate(`/search?${sp.toString()}`);
   };
@@ -260,22 +259,6 @@ export function HomePage() {
 
         {/* Category Tabs */}
         <div className="home-category-tabs" role="tablist" aria-label="Property category">
-          <button
-            type="button"
-            className={`home-cat-tab ${activeCategory === "all" ? "active" : ""}`}
-            onClick={() => handleCategoryTabClick("all")}
-            role="tab"
-            aria-selected={activeCategory === "all"}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" width="18" height="18">
-              <rect x="3" y="3" width="7" height="7" rx="1" />
-              <rect x="14" y="3" width="7" height="7" rx="1" />
-              <rect x="3" y="14" width="7" height="7" rx="1" />
-              <rect x="14" y="14" width="7" height="7" rx="1" />
-            </svg>
-            <span>All</span>
-          </button>
-
           {PROPERTY_CATEGORIES.map((cat) => {
             const isTabActive = activeCategory === cat.id;
             return (
@@ -294,10 +277,16 @@ export function HomePage() {
               </button>
             );
           })}
+          <Link to="/cleaning" className="home-cat-tab">
+            <span className="home-cat-icon">
+              <Sparkles size={18} />
+            </span>
+            <span>Cleaning</span>
+          </Link>
         </div>
 
         {/* Dynamic Subcategory Chips Row */}
-        {activeCategory !== "all" && getCategoryById(activeCategory) && (
+        {getCategoryById(activeCategory) && (
           <div className="home-subcategory-chips-bar" role="toolbar" aria-label="Filter by subcategory">
             {getCategoryById(activeCategory).subcategories.map((sub) => {
               const isChipSelected = selectedSubcategories.includes(sub);
@@ -415,15 +404,11 @@ export function HomePage() {
         <div className="home-listings-header">
           <div className="home-listings-header-left">
             <h2 className="home-results-heading">
-              {activeCategory === "all"
-                ? "Available Stays"
-                : activeCategory === "pgroom"
-                ? "PGs & Rooms"
-                : activeCategory === "hotel"
-                ? "Hotels & Guest Houses"
-                : flatOffer === "sale"
-                ? "Flats for Sale"
-                : "Flats for Rent"}
+              {activeCategory === "flats_rentals"
+                ? flatOffer === "sale"
+                  ? "Flats for Sale"
+                  : "Flats for Rent"
+                : getCategoryById(activeCategory)?.name || "Available stays"}
             </h2>
             <p id="homeResultsCount" className="home-results-count">
               {isLoading
@@ -481,7 +466,8 @@ export function HomePage() {
             message={`We couldn't find listings matching your current criteria near ${activeHub.name}. Try adjusting your search term or clearing filters.`}
             actionText="Clear All Filters"
             onAction={() => {
-              setActiveCategory("all");
+              setActiveCategory("pg_hostels");
+              setSelectedSubcategories(["All"]);
               setSearchQuery("");
               setSelectedPropertyTypes([]);
               setSelectedFacilities([]);
