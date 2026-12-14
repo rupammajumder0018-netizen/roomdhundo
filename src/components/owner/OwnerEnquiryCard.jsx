@@ -1,4 +1,5 @@
 import React from "react";
+import { Building2, BedDouble, Calendar, Phone, MessageCircle, Check, X } from "lucide-react";
 
 export default function OwnerEnquiryCard({
   enquiry,
@@ -47,7 +48,9 @@ export default function OwnerEnquiryCard({
 
       <div className="owner-enquiry-body">
         <div className="owner-enquiry-detail">
-          <div className="owner-enquiry-detail-icon">🏢</div>
+          <div className="owner-enquiry-detail-icon">
+            <Building2 size={15} />
+          </div>
           <div>
             <span>Property</span>
             <strong>{property?.name || "Property Listing"}</strong>
@@ -55,7 +58,9 @@ export default function OwnerEnquiryCard({
         </div>
 
         <div className="owner-enquiry-detail">
-          <div className="owner-enquiry-detail-icon">🛏️</div>
+          <div className="owner-enquiry-detail-icon">
+            <BedDouble size={15} />
+          </div>
           <div>
             <span>Room Preference</span>
             <strong>{room_type?.name || "Any Available Room"}</strong>
@@ -63,7 +68,9 @@ export default function OwnerEnquiryCard({
         </div>
 
         <div className="owner-enquiry-detail">
-          <div className="owner-enquiry-detail-icon">📅</div>
+          <div className="owner-enquiry-detail-icon">
+            <Calendar size={15} />
+          </div>
           <div>
             <span>Received On</span>
             <strong>{formattedDate || "Recent"}</strong>
@@ -82,7 +89,8 @@ export default function OwnerEnquiryCard({
         {cleanPhone && (
           <>
             <a href={`tel:${cleanPhone}`} className="owner-enq-btn call">
-              <span>📞</span> Call
+              <Phone size={13} />
+              <span>Call</span>
             </a>
             <a
               href={`https://wa.me/${whatsappNumber}`}
@@ -90,7 +98,8 @@ export default function OwnerEnquiryCard({
               rel="noopener noreferrer"
               className="owner-enq-btn whatsapp"
             >
-              <span>💬</span> WhatsApp
+              <MessageCircle size={13} />
+              <span>WhatsApp</span>
             </a>
           </>
         )}
@@ -102,14 +111,16 @@ export default function OwnerEnquiryCard({
               className="owner-enq-btn accept"
               onClick={() => onUpdateStatus(id, "accepted")}
             >
-              ✓ Accept
+              <Check size={13} />
+              <span>Accept</span>
             </button>
             <button
               type="button"
               className="owner-enq-btn reject"
               onClick={() => onUpdateStatus(id, "rejected")}
             >
-              ✕ Reject
+              <X size={13} />
+              <span>Reject</span>
             </button>
           </>
         )}

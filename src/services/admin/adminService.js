@@ -78,7 +78,19 @@ export function propertyDisplayStatus(property) {
 export function isPropertyOccupied(property) {
   if (!property) return false;
   if (property.is_occupied === true || property.is_available === false) return true;
-  if (String(property.availability || "").toLowerCase() === "occupied") return true;
+  if (String(property.availability || "").trim().toLowerCase() === "occupied") return true;
+
+  const meta =
+    property.hotel_meta && typeof property.hotel_meta === "object"
+      ? property.hotel_meta
+      : property.category_details && typeof property.category_details === "object"
+      ? property.category_details
+      : null;
+
+  if (meta) {
+    if (meta.is_occupied === true || meta.is_available === false) return true;
+    if (String(meta.availability || "").trim().toLowerCase() === "occupied") return true;
+  }
 
   if (Array.isArray(property.room_types) && property.room_types.length > 0) {
     const totalAvail = property.room_types.reduce((sum, rt) => {
@@ -284,34 +296,98 @@ export async function toggleAdminPropertyOccupancy(propertyId, currentOccupied) 
   }
 
   const willBeOccupied = !currentOccupied;
-  const roomPayload = willBeOccupied
-    ? { available_rooms: 0, availability: "Occupied" }
-    : { available_rooms: 1, availability: "Available" };
+  const targetAvailability = willBeOccupied ? "Occupied" : "Available";
 
-  // 1. Update room_types
-  const { error: roomError } = await supabase
-    .from("room_types")
-    .update(roomPayload)
-    .eq("building_id", propertyId);
-
-  // 2. Also try updating building-level availability flags
-  try {
-    await supabase
+  // 1. Fetch existing building metadata & rooms so we preserve room counts and merge flags safely
+  const [{ data: existingBuilding }, { data: existingRooms }] = await Promise.all([
+    supabase
       .from("buildings")
-      .update({
-        is_available: !willBeOccupied,
-        is_occupied: willBeOccupied,
-        availability: willBeOccupied ? "Occupied" : "Available",
-      })
-      .eq("id", propertyId);
-  } catch (err) {
-    // Non-fatal if building schema doesn't have is_occupied column
+      .select("id, hotel_meta, category_details")
+      .eq("id", propertyId)
+      .maybeSingle(),
+    supabase
+      .from("room_types")
+      .select("id, total_rooms, bed_capacity, room_people")
+      .eq("building_id", propertyId),
+  ]);
+
+  // 2. Update room_types if any exist
+  let roomError = null;
+  if (Array.isArray(existingRooms) && existingRooms.length > 0) {
+    for (const room of existingRooms) {
+      const cap = Math.max(1, Number(room.total_rooms || room.bed_capacity || room.room_people || 1));
+      const roomPayload = willBeOccupied
+        ? {
+            available_rooms: 0,
+            availability: "Occupied",
+            available_beds: 0,
+            occupied_beds: cap,
+          }
+        : {
+            available_rooms: cap,
+            availability: "Available",
+            available_beds: cap,
+            occupied_beds: 0,
+          };
+
+      const { error } = await executeSafeMutation({
+        client: supabase,
+        table: "room_types",
+        mode: "update",
+        payload: roomPayload,
+        applyFilters: (q) => q.eq("id", room.id),
+        allowStripping: true,
+      });
+
+      if (error) {
+        roomError = error;
+      }
+    }
   }
 
+  // 3. Update building-level flags + JSON metadata fallback (always present in buildings table)
+  const prevHotelMeta =
+    existingBuilding?.hotel_meta && typeof existingBuilding.hotel_meta === "object"
+      ? existingBuilding.hotel_meta
+      : {};
+  const prevCategoryDetails =
+    existingBuilding?.category_details && typeof existingBuilding.category_details === "object"
+      ? existingBuilding.category_details
+      : {};
+
+  const buildingPayload = {
+    hotel_meta: {
+      ...prevHotelMeta,
+      is_occupied: willBeOccupied,
+      is_available: !willBeOccupied,
+      availability: targetAvailability,
+    },
+    category_details: {
+      ...prevCategoryDetails,
+      is_occupied: willBeOccupied,
+      is_available: !willBeOccupied,
+      availability: targetAvailability,
+    },
+    is_available: !willBeOccupied,
+    is_occupied: willBeOccupied,
+    availability: targetAvailability,
+  };
+
+  const { error: buildingError } = await executeSafeMutation({
+    client: supabase,
+    table: "buildings",
+    mode: "update",
+    payload: buildingPayload,
+    applyFilters: (q) => q.eq("id", propertyId),
+    allowStripping: true,
+  });
+
+  const finalError = roomError || buildingError || null;
+
   return {
-    success: !roomError,
+    success: !finalError,
     isOccupied: willBeOccupied,
-    error: roomError,
+    error: finalError,
   };
 }
 

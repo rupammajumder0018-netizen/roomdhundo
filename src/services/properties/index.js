@@ -200,17 +200,29 @@ export function attachComputedFields(b) {
     .map((rt) => (rt.daily_price != null ? Number(rt.daily_price) : null))
     .filter((p) => p != null && !Number.isNaN(p) && Number(p) > 0);
 
+  const meta =
+    b.hotel_meta && typeof b.hotel_meta === "object"
+      ? b.hotel_meta
+      : b.category_details && typeof b.category_details === "object"
+      ? b.category_details
+      : null;
+
   const isOccupiedFlag =
     b.is_available === false ||
     b.is_occupied === true ||
-    String(b.availability || "").trim().toLowerCase() === "occupied";
+    String(b.availability || "").trim().toLowerCase() === "occupied" ||
+    meta?.is_occupied === true ||
+    meta?.is_available === false ||
+    String(meta?.availability || "").trim().toLowerCase() === "occupied";
 
   const totalAvailable = isOccupiedFlag
     ? 0
-    : roomTypes.reduce(
+    : roomTypes.length > 0
+    ? roomTypes.reduce(
         (sum, rt) => sum + (isRoomAvailable(rt) ? Number(rt.available_rooms || 0) : 0),
         0
-      );
+      )
+    : 1;
 
   const roomTypeNames = [...new Set(roomTypes.map((rt) => rt.room_type).filter(Boolean))];
 

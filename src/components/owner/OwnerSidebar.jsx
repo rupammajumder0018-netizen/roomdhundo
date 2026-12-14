@@ -11,6 +11,7 @@ import {
   Globe,
   LogOut,
   Building,
+  X,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { ROUTE_PATHS } from "../../routes/paths";
@@ -43,15 +44,25 @@ export default function OwnerSidebar({
         aria-hidden="true"
       />
       <aside className={`owner-sidebar ${isOpen ? "open" : ""}`} aria-label={portalLabel}>
-        <Link to={ROUTE_PATHS.HOME} className="owner-sidebar-logo">
-          <div className="owner-sidebar-logo-icon">
-            <Building2 size={22} />
-          </div>
-          <div className="owner-sidebar-logo-text">
-            <h2>Roomdhundo</h2>
-            <span>{portalLabel}</span>
-          </div>
-        </Link>
+        <div className="owner-sidebar-header-row">
+          <Link to={ROUTE_PATHS.HOME} className="owner-sidebar-logo">
+            <div className="owner-sidebar-logo-icon">
+              <Building2 size={22} />
+            </div>
+            <div className="owner-sidebar-logo-text">
+              <h2>Roomdhundo</h2>
+              <span>{portalLabel}</span>
+            </div>
+          </Link>
+          <button
+            type="button"
+            className="owner-sidebar-close"
+            onClick={onClose}
+            aria-label="Close navigation drawer"
+          >
+            <X size={18} />
+          </button>
+        </div>
 
         <nav className="owner-sidebar-nav">
           <button

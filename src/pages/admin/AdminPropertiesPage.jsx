@@ -82,7 +82,9 @@ export function AdminPropertiesPage() {
     if (res.success) {
       setActionMessage({
         type: "success",
-        text: `Property marked as ${res.isOccupied ? "Occupied (Unavailable on user side)" : "Available"}.`,
+        text: res.isOccupied
+          ? "Availability toggled OFF — property marked as Occupied (unavailable on user side)."
+          : "Availability toggled ON — property marked as Available.",
       });
       loadProperties();
     } else {

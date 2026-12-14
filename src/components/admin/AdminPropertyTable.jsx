@@ -126,28 +126,27 @@ export function AdminPropertyTable({
                 <td data-label="Availability">
                   <button
                     type="button"
-                    className={`toggle-occupancy-btn ${isOccupied ? "is-occupied" : "is-available"}`}
+                    role="switch"
+                    aria-checked={!isOccupied}
+                    aria-label={`Toggle availability for ${property.name || "property"}: currently ${isOccupied ? "Occupied" : "Available"}`}
+                    className={`occupancy-switch-btn ${!isOccupied ? "is-on" : "is-off"}`}
                     onClick={() => onToggleOccupancy && onToggleOccupancy(property.id, isOccupied)}
                     title={
-                      isOccupied
-                        ? "Currently Occupied / Unavailable — click to mark Available"
-                        : "Currently Available — click to mark Occupied"
+                      !isOccupied
+                        ? "Available (ON) — click to mark Occupied"
+                        : "Occupied (OFF) — click to mark Available"
                     }
                   >
-                    <span className="avail-dot" aria-hidden="true" />
-                    <span>{isOccupied ? "Occupied" : "Available"}</span>
+                    <span className="occupancy-switch-track" aria-hidden="true">
+                      <span className="occupancy-switch-thumb" />
+                    </span>
+                    <span className="occupancy-switch-label">
+                      {!isOccupied ? "Available" : "Occupied"}
+                    </span>
                   </button>
                 </td>
                 <td data-label="Actions">
                   <div className="table-actions">
-                    <button
-                      type="button"
-                      className={`action-btn ${isOccupied ? "approve-btn" : "reject-btn"}`}
-                      onClick={() => onToggleOccupancy && onToggleOccupancy(property.id, isOccupied)}
-                      title={isOccupied ? "Toggle to Available" : "Toggle to Occupied"}
-                    >
-                      {isOccupied ? "Set Available" : "Set Occupied"}
-                    </button>
                     {isPending && (
                       <>
                         <button

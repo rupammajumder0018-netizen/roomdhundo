@@ -10,6 +10,8 @@ import {
   normalizeAdminRole,
   getAdminRoleLabel,
   propertyDisplayStatus,
+  isPropertyOccupied,
+  toggleAdminPropertyOccupancy,
   validateAgentApplicationInput,
   updatePropertyVerificationStatus,
   updateAdminEnquiryStatus,
@@ -262,5 +264,50 @@ test("Agent Auth & Role Routing — Verifies proper destination resolution for a
 
   // Standard user
   assert.equal(resolveDestination("user", "user"), "/");
+});
+
+test("Property Occupancy — isPropertyOccupied & attachComputedFields respect metadata and room_types", async () => {
+  const { attachComputedFields } = await import("../src/services/properties/index.js");
+
+  // 1. Metadata flag marks property occupied even without room_types
+  const occupiedByMeta = {
+    id: "prop-meta-occ",
+    name: "Rupsa Apartment",
+    hotel_meta: { is_occupied: true, availability: "Occupied" },
+    room_types: [],
+  };
+  assert.equal(isPropertyOccupied(occupiedByMeta), true);
+  assert.equal(attachComputedFields(occupiedByMeta).totalAvailable, 0);
+
+  // 2. Metadata flag toggled ON marks property available even without room_types
+  const availableByMeta = {
+    id: "prop-meta-avail",
+    name: "Rupsa Apartment",
+    hotel_meta: { is_occupied: false, availability: "Available" },
+    room_types: [],
+  };
+  assert.equal(isPropertyOccupied(availableByMeta), false);
+  assert.equal(attachComputedFields(availableByMeta).totalAvailable, 1);
+
+  // 3. Room types all 0 available -> Occupied
+  const occupiedByRooms = {
+    id: "prop-rooms-occ",
+    room_types: [{ available_rooms: 0, availability: "Occupied" }],
+  };
+  assert.equal(isPropertyOccupied(occupiedByRooms), true);
+  assert.equal(attachComputedFields(occupiedByRooms).totalAvailable, 0);
+
+  // 4. Room types with availability -> Available
+  const availableByRooms = {
+    id: "prop-rooms-avail",
+    room_types: [{ available_rooms: 2, availability: "Available" }],
+  };
+  assert.equal(isPropertyOccupied(availableByRooms), false);
+  assert.equal(attachComputedFields(availableByRooms).totalAvailable, 2);
+
+  // 5. Missing propertyId validation on toggleAdminPropertyOccupancy
+  const toggleErr = await toggleAdminPropertyOccupancy("", false);
+  assert.equal(toggleErr.success, false);
+  assert.ok(toggleErr.error.message.includes("Property ID"));
 });
 

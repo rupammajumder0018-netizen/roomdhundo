@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { RefreshCw } from "lucide-react";
 import {
   fetchOwnerHotelBookings,
   updateHotelBookingStatus,
@@ -84,8 +85,8 @@ export function OwnerHotelBookingsSection({ ownerId }) {
   };
 
   return (
-    <section className="section-block" id="hotel-bookings">
-      <div className="section-header">
+    <section className="owner-section-block" id="hotel-bookings">
+      <div className="owner-section-header">
         <div>
           <h2>Hotel Booking Requests</h2>
           <p>
@@ -94,11 +95,12 @@ export function OwnerHotelBookingsSection({ ownerId }) {
         </div>
         <button
           type="button"
-          className="view-all-btn"
+          className="owner-action-btn view owner-refresh-btn"
           id="refreshOwnerHotelBookings"
           onClick={loadBookings}
         >
-          ↻ Refresh
+          <RefreshCw size={14} />
+          <span>Refresh</span>
         </button>
       </div>
 
@@ -147,44 +149,52 @@ export function OwnerHotelBookingsSection({ ownerId }) {
 
                   return (
                     <tr key={b.id}>
-                      <td>
-                        <b>{b.guest_name || "Guest"}</b>
-                        <br />
-                        <span style={{ color: "var(--rd-muted)" }}>
-                          {b.guest_phone || "—"}
-                        </span>
+                      <td data-label="Guest">
+                        <div>
+                          <b>{b.guest_name || "Guest"}</b>
+                          <br />
+                          <span style={{ color: "var(--rd-muted)" }}>
+                            {b.guest_phone || "—"}
+                          </span>
+                        </div>
                       </td>
-                      <td>
-                        <b>{b.buildings?.name || "Hotel"}</b>
-                        <br />
-                        <span style={{ color: "var(--rd-muted)" }}>
-                          {b.room_types?.room_type || "Room"}
-                        </span>
+                      <td data-label="Hotel / Room">
+                        <div>
+                          <b>{b.buildings?.name || "Hotel"}</b>
+                          <br />
+                          <span style={{ color: "var(--rd-muted)" }}>
+                            {b.room_types?.room_type || "Room"}
+                          </span>
+                        </div>
                       </td>
-                      <td>
-                        {inStr}
-                        <br />
-                        to {outStr}
-                        <br />
-                        <span style={{ fontSize: "11px", color: "var(--rd-muted)" }}>
-                          {b.booking_mode || "nightly"} · {unitsLabel}
-                        </span>
+                      <td data-label="Stay">
+                        <div>
+                          {inStr}
+                          <br />
+                          to {outStr}
+                          <br />
+                          <span style={{ fontSize: "11px", color: "var(--rd-muted)" }}>
+                            {b.booking_mode || "nightly"} · {unitsLabel}
+                          </span>
+                        </div>
                       </td>
-                      <td>{b.guest_count}</td>
-                      <td>
+                      <td data-label="Guests">{b.guest_count}</td>
+                      <td data-label="Estimated Total">
                         <strong>{formatMoney(b.total_price)}</strong>
                       </td>
-                      <td>
-                        <span className={`hotel-status ${b.status || "pending"}`}>
-                          {b.status || "pending"}
-                        </span>
-                        {b.owner_note && (
-                          <div style={{ marginTop: "4px", fontSize: "11px", color: "var(--rd-muted)" }}>
-                            Note: {b.owner_note}
-                          </div>
-                        )}
+                      <td data-label="Status">
+                        <div>
+                          <span className={`hotel-status ${b.status || "pending"}`}>
+                            {b.status || "pending"}
+                          </span>
+                          {b.owner_note && (
+                            <div style={{ marginTop: "4px", fontSize: "11px", color: "var(--rd-muted)" }}>
+                              Note: {b.owner_note}
+                            </div>
+                          )}
+                        </div>
                       </td>
-                      <td>
+                      <td data-label="Action">
                         {isPending ? (
                           <div className="hotel-booking-actions">
                             <button

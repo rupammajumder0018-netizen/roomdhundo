@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { ROUTE_PATHS } from "../../routes/paths";
 import { resolveMainCategoryFromProperty } from "../../constants/categories.js";
+import { isPropertyOccupied } from "../../services/admin/adminService.js";
 
 export default function OwnerPropertyCard({
   property,
@@ -39,11 +40,18 @@ export default function OwnerPropertyCard({
     0
   );
 
-  const isAvailable = availableRooms > 0;
+  const isOccupied = isPropertyOccupied(property);
+  const isAvailable = !isOccupied;
 
-  // Minimum rent
+  // Minimum rent (check modern room_types columns + legacy fallback)
   const minPrice = room_types.reduce((min, r) => {
-    const rent = Number(r.price_monthly) || Number(r.price_per_night) || 0;
+    const rent =
+      Number(r.price_value) ||
+      Number(r.room_rent) ||
+      Number(r.daily_price) ||
+      Number(r.price_monthly) ||
+      Number(r.price_per_night) ||
+      0;
     if (rent > 0 && (min === 0 || rent < min)) return rent;
     return min;
   }, 0);
@@ -113,20 +121,30 @@ export default function OwnerPropertyCard({
         </div>
 
         <div className="owner-prop-quick-toggle">
-          <button
-            type="button"
-            className={`owner-toggle-btn avail ${isAvailable ? "active" : ""}`}
-            onClick={() => onToggleStatus(id, "available")}
-          >
-            Mark Available
-          </button>
-          <button
-            type="button"
-            className={`owner-toggle-btn occ ${!isAvailable ? "active" : ""}`}
-            onClick={() => onToggleStatus(id, "occupied")}
-          >
-            Mark Occupied
-          </button>
+          <div className="owner-occupancy-row">
+            <div className="owner-occupancy-meta">
+              <span className="owner-occupancy-caption">Listing Status</span>
+              <strong className={`owner-occupancy-state ${isAvailable ? "is-available" : "is-occupied"}`}>
+                {isAvailable ? "Available (Unoccupied)" : "Occupied (Unavailable)"}
+              </strong>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isAvailable}
+              aria-label={`Toggle availability for ${name || "property"}: currently ${isAvailable ? "Available" : "Occupied"}`}
+              className={`occupancy-switch-btn ${isAvailable ? "is-on" : "is-off"}`}
+              onClick={() => onToggleStatus(id, isAvailable ? "occupied" : "available")}
+              title={isAvailable ? "Available (ON) — click to mark Occupied" : "Occupied (OFF) — click to mark Available"}
+            >
+              <span className="occupancy-switch-track" aria-hidden="true">
+                <span className="occupancy-switch-thumb" />
+              </span>
+              <span className="occupancy-switch-label">
+                {isAvailable ? "Available" : "Occupied"}
+              </span>
+            </button>
+          </div>
         </div>
 
         <div className="owner-prop-actions">

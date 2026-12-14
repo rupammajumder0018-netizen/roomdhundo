@@ -156,16 +156,105 @@ export async function updatePropertyAvailability(buildingId, ownerId, newStatus)
   }
 
   const isOccupied = normStatus === "occupied";
-  const payload = isOccupied
-    ? { available_rooms: 0, availability: "Occupied" }
-    : { available_rooms: 1, availability: "Available" };
+  const targetAvailability = isOccupied ? "Occupied" : "Available";
 
-  const { error } = await supabase
-    .from("room_types")
-    .update(payload)
-    .eq("building_id", buildingId);
+  // 1. Fetch building & rooms to verify ownership and preserve room capacities
+  const [{ data: existingBuilding, error: fetchBldErr }, { data: existingRooms }] = await Promise.all([
+    supabase
+      .from("buildings")
+      .select("id, created_by, hotel_meta, category_details")
+      .eq("id", buildingId)
+      .maybeSingle(),
+    supabase
+      .from("room_types")
+      .select("id, total_rooms, bed_capacity, room_people")
+      .eq("building_id", buildingId),
+  ]);
 
-  return { success: !error, error };
+  if (fetchBldErr) {
+    return { success: false, error: fetchBldErr };
+  }
+
+  if (existingBuilding && existingBuilding.created_by && existingBuilding.created_by !== ownerId) {
+    return {
+      success: false,
+      error: new Error("[Roomdhundo] Unauthorized: You can only update availability for your own properties."),
+    };
+  }
+
+  // 2. Update room_types rows
+  let roomError = null;
+  if (Array.isArray(existingRooms) && existingRooms.length > 0) {
+    for (const room of existingRooms) {
+      const cap = Math.max(1, Number(room.total_rooms || room.bed_capacity || room.room_people || 1));
+      const roomPayload = isOccupied
+        ? {
+            available_rooms: 0,
+            availability: "Occupied",
+            available_beds: 0,
+            occupied_beds: cap,
+          }
+        : {
+            available_rooms: cap,
+            availability: "Available",
+            available_beds: cap,
+            occupied_beds: 0,
+          };
+
+      const { error } = await executeSafeMutation({
+        client: supabase,
+        table: "room_types",
+        mode: "update",
+        payload: roomPayload,
+        applyFilters: (q) => q.eq("id", room.id).eq("building_id", buildingId),
+        allowStripping: true,
+      });
+
+      if (error) {
+        roomError = error;
+      }
+    }
+  }
+
+  // 3. Update building-level flags & metadata fallback so properties without room_types also toggle cleanly
+  const prevHotelMeta =
+    existingBuilding?.hotel_meta && typeof existingBuilding.hotel_meta === "object"
+      ? existingBuilding.hotel_meta
+      : {};
+  const prevCategoryDetails =
+    existingBuilding?.category_details && typeof existingBuilding.category_details === "object"
+      ? existingBuilding.category_details
+      : {};
+
+  const buildingPayload = {
+    hotel_meta: {
+      ...prevHotelMeta,
+      is_occupied: isOccupied,
+      is_available: !isOccupied,
+      availability: targetAvailability,
+    },
+    category_details: {
+      ...prevCategoryDetails,
+      is_occupied: isOccupied,
+      is_available: !isOccupied,
+      availability: targetAvailability,
+    },
+    is_available: !isOccupied,
+    is_occupied: isOccupied,
+    availability: targetAvailability,
+  };
+
+  const { error: bldError } = await executeSafeMutation({
+    client: supabase,
+    table: "buildings",
+    mode: "update",
+    payload: buildingPayload,
+    applyFilters: (q) => q.eq("id", buildingId),
+    allowStripping: true,
+  });
+
+  const finalError = roomError || bldError || null;
+  return { success: !finalError, isOccupied, error: finalError };
 }
 
 /**
@@ -190,16 +279,29 @@ export async function toggleRoomStatus(roomId, buildingId, currentAvailable) {
 
   const isCurrentlyAvailable = Number(currentAvailable) > 0;
   const newStatus = isCurrentlyAvailable ? "Occupied" : "Available";
-  const newAvailable = isCurrentlyAvailable ? 0 : 1;
 
-  const { error } = await supabase
+  const { data: roomRow } = await supabase
     .from("room_types")
-    .update({
+    .select("id, total_rooms, bed_capacity, room_people")
+    .eq("id", roomId)
+    .maybeSingle();
+
+  const cap = Math.max(1, Number(roomRow?.total_rooms || roomRow?.bed_capacity || roomRow?.room_people || 1));
+  const newAvailable = isCurrentlyAvailable ? 0 : cap;
+
+  const { error } = await executeSafeMutation({
+    client: supabase,
+    table: "room_types",
+    mode: "update",
+    payload: {
       available_rooms: newAvailable,
       availability: newStatus,
-    })
-    .eq("id", roomId)
-    .eq("building_id", buildingId);
+      available_beds: newAvailable,
+      occupied_beds: isCurrentlyAvailable ? cap : 0,
+    },
+    applyFilters: (q) => q.eq("id", roomId).eq("building_id", buildingId),
+    allowStripping: true,
+  });
 
   return { success: !error, error, newAvailable, newStatus };
 }

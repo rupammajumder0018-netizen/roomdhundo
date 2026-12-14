@@ -924,6 +924,89 @@
   background: var(--rd-border, #e2e8f0);
 }
 
+/* Interactive Occupancy / Availability Toggle Switch */
+.occupancy-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--rd-border, #cbd5e1);
+  background: var(--rd-surface, #ffffff);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.occupancy-switch-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.occupancy-switch-btn.is-on {
+  background: rgba(22, 163, 74, 0.1);
+  border-color: rgba(22, 163, 74, 0.35);
+  color: #15803d;
+}
+
+.occupancy-switch-btn.is-off {
+  background: rgba(220, 38, 38, 0.08);
+  border-color: rgba(220, 38, 38, 0.3);
+  color: #b91c1c;
+}
+
+.occupancy-switch-track {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.occupancy-switch-btn.is-on .occupancy-switch-track {
+  background: #16a34a;
+}
+
+.occupancy-switch-btn.is-off .occupancy-switch-track {
+  background: #dc2626;
+}
+
+.occupancy-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.occupancy-switch-btn.is-on .occupancy-switch-thumb {
+  transform: translateX(16px);
+}
+
+.occupancy-switch-label {
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .occupancy-switch-btn.is-on {
+  background: rgba(22, 163, 74, 0.18);
+  color: #86efac;
+  border-color: rgba(134, 239, 172, 0.35);
+}
+
+html[data-theme="dark"] .occupancy-switch-btn.is-off {
+  background: rgba(220, 38, 38, 0.18);
+  color: #fca5a5;
+  border-color: rgba(252, 165, 165, 0.35);
+}
+
 /* Role Badges */
 .role-badge {
   display: inline-block;

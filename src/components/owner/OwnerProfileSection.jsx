@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Mail, Phone, Home, Edit3 } from "lucide-react";
 
 export default function OwnerProfileSection({
   profile,
@@ -42,26 +43,26 @@ export default function OwnerProfileSection({
           <div className="owner-profile-details">
             <h3>{profile?.full_name || "Property Owner"}</h3>
             <div className="owner-profile-row">
-              <span>📧</span> {profile?.email || "No email on record"}
+              <Mail size={14} /> <span>{profile?.email || "No email on record"}</span>
             </div>
             <div className="owner-profile-row">
-              <span>📞</span> {profile?.phone || "No phone number set"}
+              <Phone size={14} /> <span>{profile?.phone || "No phone number set"}</span>
             </div>
             <div className="owner-profile-row">
-              <span>🏠</span> {propertiesCount} Listed Properties
+              <Home size={14} /> <span>{propertiesCount} Listed Properties</span>
             </div>
           </div>
           <button
             type="button"
-            className="owner-action-btn edit"
-            style={{ flex: "0 0 auto", padding: "10px 18px" }}
+            className="owner-action-btn edit owner-profile-edit-btn"
             onClick={() => {
               setFullName(profile?.full_name || "");
               setPhone(profile?.phone || "");
               setIsEditing(true);
             }}
           >
-            ✏️ Edit Profile
+            <Edit3 size={14} />
+            <span>Edit Profile</span>
           </button>
         </div>
       ) : (

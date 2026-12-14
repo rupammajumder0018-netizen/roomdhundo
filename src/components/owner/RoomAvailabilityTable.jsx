@@ -87,16 +87,16 @@ export default function RoomAvailabilityTable({
 
                 return (
                   <tr key={room.id}>
-                    <td>
+                    <td data-label="Property">
                       <strong>{room.propertyName}</strong>
                     </td>
-                    <td>
-                      <div style={{ fontWeight: 700, color: "var(--rd-text, #22577a)" }}>{roomName}</div>
+                    <td data-label="Room Type">
+                      <div className="room-table-name">{roomName}</div>
                       {room.room_details?.sharing_type && (
-                        <small style={{ color: "var(--rd-muted, #3a6f86)" }}>{room.room_details.sharing_type}</small>
+                        <small className="room-table-sub">{room.room_details.sharing_type}</small>
                       )}
                     </td>
-                    <td>
+                    <td data-label="Capacity">
                       <div>
                         <strong>{availBeds} of {capBeds} Available</strong>
                       </div>
@@ -104,9 +104,9 @@ export default function RoomAvailabilityTable({
                         {occBeds} bed{occBeds === 1 ? "" : "s"} occupied
                       </small>
                     </td>
-                    <td>
+                    <td data-label="Pricing">
                       {options.length > 0 ? (
-                        <div style={{ display: "flex", flexDirection: "column", gap: "3px", fontSize: "12px" }}>
+                        <div className="room-table-pricing-list">
                           {options.map((opt) => (
                             <span key={opt.people}>
                               <strong>{opt.label}:</strong> {formatMoney(opt.rent)}/{opt.pricingType === "room" ? "room" : "person"}
@@ -117,18 +117,27 @@ export default function RoomAvailabilityTable({
                         <span>{formatMoney(room.price_value || room.room_rent || room.daily_price || 0)}</span>
                       )}
                     </td>
-                    <td>
+                    <td data-label="Status">
                       <span className={`room-status-pill ${isAvail ? "available" : "occupied"}`}>
-                        {isAvail ? `🟢 Available (${availBeds} beds)` : "🔴 Full (0 beds)"}
+                        <span className="avail-dot" aria-hidden="true" />
+                        <span>{isAvail ? `Available (${availBeds})` : "Occupied"}</span>
                       </span>
                     </td>
-                    <td>
+                    <td data-label="Toggle">
                       <button
                         type="button"
-                        className={`room-status-btn ${isAvail ? "to-occupied" : "to-available"}`}
+                        role="switch"
+                        aria-checked={isAvail}
+                        aria-label={`Toggle room ${roomName}: currently ${isAvail ? "Available" : "Occupied"}`}
+                        className={`occupancy-switch-btn ${isAvail ? "is-on" : "is-off"}`}
                         onClick={() => onToggleRoom(room.id, room.buildingId, room.available_rooms)}
                       >
-                        {isAvail ? "Mark Full" : "Mark Available"}
+                        <span className="occupancy-switch-track" aria-hidden="true">
+                          <span className="occupancy-switch-thumb" />
+                        </span>
+                        <span className="occupancy-switch-label">
+                          {isAvail ? "Available" : "Occupied"}
+                        </span>
                       </button>
                     </td>
                   </tr>

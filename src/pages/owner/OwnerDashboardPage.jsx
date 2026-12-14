@@ -1,5 +1,18 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { Link } from "react-router-dom";
+import {
+  Menu,
+  Plus,
+  AlertTriangle,
+  Building2,
+  MessageSquare,
+  Search,
+  LayoutDashboard,
+  Building,
+  BedDouble,
+  Hotel,
+  User,
+} from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { ownerService } from "../../services/owner/index.js";
 import { ROUTE_PATHS } from "../../routes/paths";
@@ -165,6 +178,14 @@ export default function OwnerDashboardPage() {
 
   const ownerName = profile?.full_name || user?.user_metadata?.full_name || "Owner";
 
+  const jumpToSection = (sectionId) => {
+    setActiveSection(sectionId);
+    const elem = document.getElementById(sectionId);
+    if (elem) {
+      elem.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   return (
     <div className="owner-dashboard-layout">
       <OwnerSidebar
@@ -177,14 +198,14 @@ export default function OwnerDashboardPage() {
 
       <div className="owner-main-content">
         <header className="owner-topbar">
-          <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+          <div className="owner-topbar-left">
             <button
               type="button"
               className="owner-menu-toggle"
               onClick={() => setIsSidebarOpen(true)}
               aria-label="Open sidebar menu"
             >
-              ☰
+              <Menu size={20} />
             </button>
             <div className="owner-topbar-title">
               <h1>{portalTitle}</h1>
@@ -193,25 +214,70 @@ export default function OwnerDashboardPage() {
           </div>
 
           <div className="owner-topbar-right">
-            <Link to={ROUTE_PATHS.LIST_PROPERTY} className="owner-add-prop-btn">
-              <span>+</span> List New Property
+            <Link to={ROUTE_PATHS.LIST_PROPERTY} className="owner-add-prop-btn owner-topbar-add-btn">
+              <Plus size={16} />
+              <span>List New Property</span>
             </Link>
           </div>
         </header>
 
+        {/* Mobile Quick Section Tabs */}
+        <nav className="owner-mobile-tabs" aria-label="Quick section navigation">
+          <button
+            type="button"
+            className={`owner-mobile-tab ${activeSection === "dashboard" ? "active" : ""}`}
+            onClick={() => jumpToSection("dashboard")}
+          >
+            <LayoutDashboard size={14} />
+            <span>Overview</span>
+          </button>
+          <button
+            type="button"
+            className={`owner-mobile-tab ${activeSection === "properties" ? "active" : ""}`}
+            onClick={() => jumpToSection("properties")}
+          >
+            <Building size={14} />
+            <span>Properties</span>
+          </button>
+          <button
+            type="button"
+            className={`owner-mobile-tab ${activeSection === "rooms" ? "active" : ""}`}
+            onClick={() => jumpToSection("rooms")}
+          >
+            <BedDouble size={14} />
+            <span>Rooms</span>
+          </button>
+          <button
+            type="button"
+            className={`owner-mobile-tab ${activeSection === "hotel-bookings" ? "active" : ""}`}
+            onClick={() => jumpToSection("hotel-bookings")}
+          >
+            <Hotel size={14} />
+            <span>Bookings</span>
+          </button>
+          <button
+            type="button"
+            className={`owner-mobile-tab ${activeSection === "enquiries" ? "active" : ""}`}
+            onClick={() => jumpToSection("enquiries")}
+          >
+            <MessageSquare size={14} />
+            <span>Enquiries{pendingEnquiriesCount > 0 ? ` (${pendingEnquiriesCount})` : ""}</span>
+          </button>
+          <button
+            type="button"
+            className={`owner-mobile-tab ${activeSection === "profile" ? "active" : ""}`}
+            onClick={() => jumpToSection("profile")}
+          >
+            <User size={14} />
+            <span>Profile</span>
+          </button>
+        </nav>
+
         <main className="owner-dashboard-content">
           {error && (
-            <div
-              style={{
-                background: "#fee2e2",
-                color: "#dc2626",
-                padding: "14px 18px",
-                borderRadius: "12px",
-                marginBottom: "20px",
-                fontWeight: 600,
-              }}
-            >
-              ⚠️ {error}
+            <div className="owner-error-banner" role="alert">
+              <AlertTriangle size={18} />
+              <span>{error}</span>
             </div>
           )}
 
@@ -223,7 +289,8 @@ export default function OwnerDashboardPage() {
                 <p>Manage your listings, room occupancy, and incoming renter enquiries.</p>
               </div>
               <Link to={ROUTE_PATHS.LIST_PROPERTY} className="owner-add-prop-btn">
-                <span>➕</span> Add Property
+                <Plus size={16} />
+                <span>Add Property</span>
               </Link>
             </div>
 
@@ -252,24 +319,15 @@ export default function OwnerDashboardPage() {
                 Loading properties...
               </div>
             ) : dashboardData.properties.length === 0 ? (
-              <div
-                style={{
-                  background: "var(--rd-surface, #ffffff)",
-                  border: "1px dashed var(--rd-border, #c6ead9)",
-                  borderRadius: "16px",
-                  padding: "48px 24px",
-                  textAlign: "center",
-                }}
-              >
-                <div style={{ fontSize: "40px", marginBottom: "12px" }}>🏢</div>
-                <h3 style={{ margin: "0 0 6px", color: "var(--rd-text, #22577A)" }}>
-                  No Properties Listed Yet
-                </h3>
-                <p style={{ color: "var(--rd-muted, #3a6f86)", margin: "0 0 18px", fontSize: "14px" }}>
-                  Start by listing your PG, Flat, or Hotel to begin receiving bookings.
-                </p>
-                <Link to={ROUTE_PATHS.LIST_PROPERTY} className="owner-add-prop-btn" style={{ background: "var(--rd-accent, #38A3A5)", color: "#fff" }}>
-                  List Your First Property
+              <div className="owner-empty-card">
+                <div className="owner-empty-icon">
+                  <Building2 size={36} />
+                </div>
+                <h3>No Properties Listed Yet</h3>
+                <p>Start by listing your PG, Flat, Hotel, or Commercial space to begin receiving bookings.</p>
+                <Link to={ROUTE_PATHS.LIST_PROPERTY} className="owner-add-prop-btn owner-empty-cta">
+                  <Plus size={16} />
+                  <span>List Your First Property</span>
                 </Link>
               </div>
             ) : (
@@ -313,13 +371,16 @@ export default function OwnerDashboardPage() {
               </div>
 
               <div className="owner-enquiries-controls">
-                <input
-                  type="text"
-                  className="owner-search-input"
-                  placeholder="🔍 Search name, phone..."
-                  value={enquirySearch}
-                  onChange={(e) => setEnquirySearch(e.target.value)}
-                />
+                <div className="owner-search-wrap">
+                  <Search size={15} className="owner-search-icon" />
+                  <input
+                    type="text"
+                    className="owner-search-input"
+                    placeholder="Search name, phone..."
+                    value={enquirySearch}
+                    onChange={(e) => setEnquirySearch(e.target.value)}
+                  />
+                </div>
 
                 <select
                   className="owner-filter-select"
@@ -340,20 +401,12 @@ export default function OwnerDashboardPage() {
                 Loading enquiries...
               </div>
             ) : filteredEnquiries.length === 0 ? (
-              <div
-                style={{
-                  background: "var(--rd-surface, #ffffff)",
-                  border: "1px dashed var(--rd-border, #c6ead9)",
-                  borderRadius: "16px",
-                  padding: "40px 20px",
-                  textAlign: "center",
-                }}
-              >
-                <div style={{ fontSize: "36px", marginBottom: "8px" }}>💬</div>
-                <h3 style={{ margin: "0 0 4px", color: "var(--rd-text, #22577A)" }}>
-                  No Enquiries Found
-                </h3>
-                <p style={{ color: "var(--rd-muted, #3a6f86)", margin: 0, fontSize: "13px" }}>
+              <div className="owner-empty-card">
+                <div className="owner-empty-icon">
+                  <MessageSquare size={32} />
+                </div>
+                <h3>No Enquiries Found</h3>
+                <p>
                   {enquirySearch || enquiryStatusFilter !== "all"
                     ? "Try adjusting your search or filter."
                     : "When prospective renters enquire about your listings, they will appear here."}
