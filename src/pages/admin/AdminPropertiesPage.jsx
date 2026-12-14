@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Link, useOutletContext, useSearchParams } from "react-router-dom";
 import AdminHeader from "../../components/admin/AdminHeader.jsx";
 import AdminPropertyTable from "../../components/admin/AdminPropertyTable.jsx";
+import FilterDropdown from "../../components/common/FilterDropdown.jsx";
 import {
   fetchAdminProperties,
   updatePropertyVerificationStatus,
@@ -134,70 +135,87 @@ export function AdminPropertiesPage() {
         </div>
 
         <div className="admin-filters-wrap">
-          <select
-            className="admin-select"
+          <FilterDropdown
+            className="admin-filter-dropdown"
             value={verificationFilter}
-            onChange={(e) => {
-              setVerificationFilter(e.target.value);
-              setSearchParams(e.target.value === "all" ? {} : { verification: e.target.value });
+            onChange={(val) => {
+              setVerificationFilter(val);
+              setSearchParams(val === "all" ? {} : { verification: val });
             }}
-            aria-label="Filter by verification status"
-          >
-            <option value="all">All Verification Statuses</option>
-            <option value="live">Live / Approved</option>
-            <option value="pending">Pending Review</option>
-            <option value="rejected">Rejected</option>
-          </select>
+            ariaLabel="Filter by verification status"
+            options={[
+              { value: "all", label: "All Verification Statuses" },
+              { value: "live", label: "Live / Approved" },
+              { value: "pending", label: "Pending Review" },
+              { value: "rejected", label: "Rejected" },
+            ]}
+          />
 
-          <select
-            className="admin-select"
+          <FilterDropdown
+            className="admin-filter-dropdown"
             value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            aria-label="Filter by property category or type"
-          >
-            <option value="all">All Categories & Types</option>
-            <optgroup label="PG & Hostels">
-              <option value="PG">PG</option>
-              <option value="Only Boys PG">Only Boys PG</option>
-              <option value="Only Girls PG">Only Girls PG</option>
-              <option value="Boys Hostel">Boys Hostel</option>
-              <option value="Girls Hostel">Girls Hostel</option>
-              <option value="Co-living PG">Co-living PG</option>
-              <option value="Student Mess">Student Mess</option>
-            </optgroup>
-            <optgroup label="Hotels & Stays">
-              <option value="Hotel">Hotel</option>
-              <option value="Resort">Resort</option>
-              <option value="Guest House">Guest House</option>
-              <option value="Lodge">Lodge</option>
-              <option value="Homestay">Homestay</option>
-            </optgroup>
-            <optgroup label="Flats & Rentals">
-              <option value="Flat">Flat</option>
-              <option value="Apartment">Apartment</option>
-              <option value="Independent Room">Independent Room</option>
-              <option value="Independent House">Independent House</option>
-              <option value="Studio Apartment">Studio Apartment</option>
-            </optgroup>
-            <optgroup label="Event Spaces">
-              <option value="Banquet Hall">Banquet Hall</option>
-              <option value="Party Hall">Party Hall</option>
-              <option value="Wedding Venue">Wedding Venue</option>
-              <option value="Conference Hall">Conference Hall</option>
-              <option value="Meeting Hall">Meeting Hall</option>
-            </optgroup>
-            <optgroup label="Commercial">
-              <option value="Retail Shop">Retail Shop</option>
-              <option value="Showroom">Showroom</option>
-              <option value="Office Space">Office Space</option>
-              <option value="Coworking Space">Coworking Space</option>
-              <option value="Warehouse">Warehouse</option>
-              <option value="Godown">Godown</option>
-              <option value="Restaurant Space">Restaurant Space</option>
-              <option value="Industrial Space">Industrial Space</option>
-              <option value="Commercial Building">Commercial Building</option>
-            </optgroup>
-          </select>
+            onChange={setTypeFilter}
+            ariaLabel="Filter by property category or type"
+            options={[{ value: "all", label: "All Categories & Types" }]}
+            groups={[
+              {
+                label: "PG & Hostels",
+                options: [
+                  { value: "PG", label: "PG" },
+                  { value: "Only Boys PG", label: "Only Boys PG" },
+                  { value: "Only Girls PG", label: "Only Girls PG" },
+                  { value: "Boys Hostel", label: "Boys Hostel" },
+                  { value: "Girls Hostel", label: "Girls Hostel" },
+                  { value: "Co-living PG", label: "Co-living PG" },
+                  { value: "Student Mess", label: "Student Mess" },
+                ],
+              },
+              {
+                label: "Hotels & Stays",
+                options: [
+                  { value: "Hotel", label: "Hotel" },
+                  { value: "Resort", label: "Resort" },
+                  { value: "Guest House", label: "Guest House" },
+                  { value: "Lodge", label: "Lodge" },
+                  { value: "Homestay", label: "Homestay" },
+                ],
+              },
+              {
+                label: "Flats & Rentals",
+                options: [
+                  { value: "Flat", label: "Flat" },
+                  { value: "Apartment", label: "Apartment" },
+                  { value: "Independent Room", label: "Independent Room" },
+                  { value: "Independent House", label: "Independent House" },
+                  { value: "Studio Apartment", label: "Studio Apartment" },
+                ],
+              },
+              {
+                label: "Event Spaces",
+                options: [
+                  { value: "Banquet Hall", label: "Banquet Hall" },
+                  { value: "Party Hall", label: "Party Hall" },
+                  { value: "Wedding Venue", label: "Wedding Venue" },
+                  { value: "Conference Hall", label: "Conference Hall" },
+                  { value: "Meeting Hall", label: "Meeting Hall" },
+                ],
+              },
+              {
+                label: "Commercial",
+                options: [
+                  { value: "Retail Shop", label: "Retail Shop" },
+                  { value: "Showroom", label: "Showroom" },
+                  { value: "Office Space", label: "Office Space" },
+                  { value: "Coworking Space", label: "Coworking Space" },
+                  { value: "Warehouse", label: "Warehouse" },
+                  { value: "Godown", label: "Godown" },
+                  { value: "Restaurant Space", label: "Restaurant Space" },
+                  { value: "Industrial Space", label: "Industrial Space" },
+                  { value: "Commercial Building", label: "Commercial Building" },
+                ],
+              },
+            ]}
+          />
 
           <Link
             to="/admin/properties/new"

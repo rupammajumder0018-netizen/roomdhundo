@@ -24,6 +24,7 @@ import RoomAvailabilityTable from "../../components/owner/RoomAvailabilityTable"
 import OwnerEnquiryCard from "../../components/owner/OwnerEnquiryCard";
 import OwnerProfileSection from "../../components/owner/OwnerProfileSection";
 import OwnerHotelBookingsSection from "../../components/owner/OwnerHotelBookingsSection";
+import FilterDropdown from "../../components/common/FilterDropdown";
 
 export default function OwnerDashboardPage() {
   const { user, profile, refreshProfile, role, roleKind } = useAuth();
@@ -382,17 +383,19 @@ export default function OwnerDashboardPage() {
                   />
                 </div>
 
-                <select
-                  className="owner-filter-select"
+                <FilterDropdown
+                  className="owner-filter-dropdown"
                   value={enquiryStatusFilter}
-                  onChange={(e) => setEnquiryStatusFilter(e.target.value)}
-                >
-                  <option value="all">All Statuses</option>
-                  <option value="pending">Pending</option>
-                  <option value="accepted">Accepted</option>
-                  <option value="contacted">Contacted</option>
-                  <option value="rejected">Rejected</option>
-                </select>
+                  onChange={setEnquiryStatusFilter}
+                  ariaLabel="Filter enquiries by status"
+                  options={[
+                    { value: "all", label: "All Statuses" },
+                    { value: "pending", label: "Pending" },
+                    { value: "accepted", label: "Accepted" },
+                    { value: "contacted", label: "Contacted" },
+                    { value: "rejected", label: "Rejected" },
+                  ]}
+                />
               </div>
             </div>
 

@@ -5,6 +5,7 @@ import {
   roomAvailableBeds,
   roomOccupiedBeds,
 } from "../../services/properties/index.js";
+import FilterDropdown from "../common/FilterDropdown.jsx";
 
 function formatMoney(amount) {
   return `₹${Number(amount || 0).toLocaleString("en-IN")}`;
@@ -43,18 +44,16 @@ export default function RoomAvailabilityTable({
     <div className="room-table-container">
       <div className="room-table-filter-bar">
         <strong>Manage Room & Bed Availability</strong>
-        <select
-          className="room-table-filter-select"
+        <FilterDropdown
+          className="room-table-filter-dropdown"
           value={selectedPropertyId}
-          onChange={(e) => setSelectedPropertyId(e.target.value)}
-        >
-          <option value="all">All Properties ({allRooms.length} rooms)</option>
-          {properties.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+          onChange={setSelectedPropertyId}
+          ariaLabel="Filter rooms by property"
+          options={[
+            { value: "all", label: `All Properties (${allRooms.length} rooms)` },
+            ...properties.map((p) => ({ value: p.id, label: p.name })),
+          ]}
+        />
       </div>
 
       <div style={{ overflowX: "auto" }}>
