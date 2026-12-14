@@ -109,7 +109,7 @@ export function CleaningBookingPage() {
 
   return (
     <main className="cleaning-page">
-      <Link to="/cleaning" className="cleaning-back">← Cleaning types</Link>
+      <Link to="/?category=cleaning" className="cleaning-back">← Back to Cleaning services</Link>
       <h1>{service.name}</h1>
       <p className="cleaning-lead">
         {service.perRoom

@@ -1,21 +1,22 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import { CLEANING_SERVICES, formatRupees } from "../../services/cleaning/index.js";
+import { CLEANING_SERVICES } from "../../services/cleaning/index.js";
+import { CleaningServiceCard } from "../../components/cleaning/CleaningServiceCard.jsx";
 
 export function CleaningPage() {
   return (
-    <main className="cleaning-page">
-      <h1>Cleaning</h1>
-      <p className="cleaning-lead">
-        Pick the cleaning you need. Visits start after 2 PM. The request stays on hold until an admin approves it.
-      </p>
-      <div className="cleaning-choices">
+    <main className="cleaning-page cleaning-page-wide">
+      <div className="home-listings-header" style={{ marginBottom: "24px" }}>
+        <div className="home-listings-header-left">
+          <h1>Cleaning Services</h1>
+          <p className="cleaning-lead" style={{ margin: 0 }}>
+            Pick the cleaning package you need. Visits start after 2 PM and stay on hold until an admin confirms.
+          </p>
+        </div>
+      </div>
+
+      <div className="home-results-list">
         {CLEANING_SERVICES.map((service) => (
-          <Link key={service.id} to={`/cleaning/${service.id}`} className="cleaning-choice">
-            <strong>{service.name}</strong>
-            <em>{service.perRoom ? `${formatRupees(service.price)} per room` : formatRupees(service.price)}</em>
-            <span>{service.description}</span>
-          </Link>
+          <CleaningServiceCard key={service.id} service={service} />
         ))}
       </div>
     </main>

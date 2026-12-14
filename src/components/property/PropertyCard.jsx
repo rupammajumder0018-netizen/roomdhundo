@@ -198,7 +198,7 @@ export function PropertyCard({
 
       {/* Content Section */}
       <div className="property-content">
-        {/* Rating Meta Row */}
+        {/* Rating & Availability Meta Row */}
         <div className="property-meta-row">
           <div className="property-rating-chip">
             {avgRating ? (
@@ -214,6 +214,29 @@ export function PropertyCard({
               </span>
             )}
           </div>
+
+          {totalAvailable != null && (
+            <div
+              className={`property-availability-tag ${
+                totalAvailable > 0 ? "is-available" : "is-occupied"
+              }`}
+            >
+              <span className="avail-dot" aria-hidden="true" />
+              <span>
+                {totalAvailable > 0
+                  ? `${totalAvailable} ${
+                      totalAvailable === 1
+                        ? isFlat
+                          ? "flat"
+                          : "room"
+                        : isFlat
+                        ? "flats"
+                        : "rooms"
+                    } left`
+                  : "Occupied"}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Property Name */}
@@ -261,7 +284,7 @@ export function PropertyCard({
         {/* Divider */}
         <div className="property-card-divider" />
 
-        {/* Footer: Price, Availability & CTA */}
+        {/* Footer: Price & CTA */}
         <div className="property-card-footer">
           <div className="property-price-block">
             <span className="price-prefix">{priceLabel ? `${priceLabel}` : "Starting"}</span>
@@ -272,29 +295,6 @@ export function PropertyCard({
           </div>
 
           <div className="property-footer-actions">
-            {totalAvailable != null && (
-              <div
-                className={`property-availability-tag ${
-                  totalAvailable > 0 ? "is-available" : "is-occupied"
-                }`}
-              >
-                <span className="avail-dot" aria-hidden="true" />
-                <span>
-                  {totalAvailable > 0
-                    ? `${totalAvailable} ${
-                        totalAvailable === 1
-                          ? isFlat
-                            ? "flat"
-                            : "room"
-                          : isFlat
-                          ? "flats"
-                          : "rooms"
-                      } left`
-                    : "Occupied"}
-                </span>
-              </div>
-            )}
-
             <Link
               to={`/property/${id}`}
               className="property-view-cta"

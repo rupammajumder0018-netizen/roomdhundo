@@ -10,6 +10,8 @@ import {
 } from "../services/properties/index.js";
 import { useAuth } from "../hooks/useAuth.js";
 import { PropertyCard } from "../components/property/PropertyCard.jsx";
+import { CleaningServiceCard } from "../components/cleaning/CleaningServiceCard.jsx";
+import { CLEANING_SERVICES } from "../services/cleaning/index.js";
 import { LoadingState } from "../components/common/LoadingState.jsx";
 import { EmptyState } from "../components/common/EmptyState.jsx";
 import { CategoryIcon } from "../components/common/CategoryIcon.jsx";
@@ -32,7 +34,21 @@ export function HomePage() {
   const [isLoading, setIsLoading] = useState(true);
 
   // Filters State
-  const [activeCategory, setActiveCategory] = useState("pg_hostels");
+  const initialUrlCat = searchParams.get("category");
+  const [activeCategory, setActiveCategory] = useState(() => {
+    if (initialUrlCat === "cleaning" || (initialUrlCat && CATEGORY_MAP_BY_ID[initialUrlCat])) {
+      return initialUrlCat;
+    }
+    return "pg_hostels";
+  });
+
+  useEffect(() => {
+    const catParam = searchParams.get("category");
+    if (catParam === "cleaning" || (catParam && CATEGORY_MAP_BY_ID[catParam])) {
+      setActiveCategory(catParam);
+      setSelectedSubcategories(["All"]);
+    }
+  }, [searchParams]);
   const [selectedSubcategories, setSelectedSubcategories] = useState(["All"]);
   const [flatOffer, setFlatOffer] = useState("rent");
   const [searchQuery, setSearchQuery] = useState("");
@@ -124,6 +140,7 @@ export function HomePage() {
 
   const handleHeroSearchSubmit = (e) => {
     if (e) e.preventDefault();
+    if (activeCategory === "cleaning") return;
     const query = searchQuery.trim();
     const sp = new URLSearchParams();
     if (query) sp.set("q", query);
@@ -133,6 +150,24 @@ export function HomePage() {
     }
     navigate(`/search?${sp.toString()}`);
   };
+
+  // Filter & sort cleaning services when Cleaning tab is active
+  const filteredCleaningServices = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    let list = CLEANING_SERVICES.filter((srv) => {
+      if (!q) return true;
+      return (
+        srv.name.toLowerCase().includes(q) ||
+        srv.description.toLowerCase().includes(q)
+      );
+    });
+    if (sortBy === "price-asc") {
+      list = [...list].sort((a, b) => a.price - b.price);
+    } else if (sortBy === "price-desc") {
+      list = [...list].sort((a, b) => b.price - a.price);
+    }
+    return list;
+  }, [searchQuery, sortBy]);
 
   const listingPrice = (building) => {
     if (
@@ -277,12 +312,18 @@ export function HomePage() {
               </button>
             );
           })}
-          <Link to="/cleaning" className="home-cat-tab">
+          <button
+            type="button"
+            className={`home-cat-tab ${activeCategory === "cleaning" ? "active" : ""}`}
+            onClick={() => handleCategoryTabClick("cleaning")}
+            role="tab"
+            aria-selected={activeCategory === "cleaning"}
+          >
             <span className="home-cat-icon">
               <Sparkles size={18} />
             </span>
             <span>Cleaning</span>
-          </Link>
+          </button>
         </div>
 
         {/* Dynamic Subcategory Chips Row */}
@@ -363,7 +404,11 @@ export function HomePage() {
               <input
                 type="text"
                 id="heroSearchInput"
-                placeholder="PG, landmark, or location"
+                placeholder={
+                  activeCategory === "cleaning"
+                    ? "Search deep cleaning, room cleaning, washroom..."
+                    : "PG, landmark, or location"
+                }
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search properties"
@@ -399,29 +444,33 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* PROPERTIES SECTION */}
-      <section className="home-listings" aria-label="Available properties">
+      {/* PROPERTIES / CLEANING SECTION */}
+      <section className="home-listings" aria-label={activeCategory === "cleaning" ? "Cleaning services" : "Available properties"}>
         <div className="home-listings-header">
           <div className="home-listings-header-left">
             <h2 className="home-results-heading">
-              {activeCategory === "flats_rentals"
+              {activeCategory === "cleaning"
+                ? "Cleaning Services"
+                : activeCategory === "flats_rentals"
                 ? flatOffer === "sale"
                   ? "Flats for Sale"
                   : "Flats for Rent"
                 : getCategoryById(activeCategory)?.name || "Available stays"}
             </h2>
             <p id="homeResultsCount" className="home-results-count">
-              {isLoading
+              {activeCategory === "cleaning"
+                ? `${filteredCleaningServices.length} cleaning ${filteredCleaningServices.length === 1 ? "service" : "services"} available • Visits start after 2 PM`
+                : isLoading
                 ? "Loading properties..."
                 : (() => {
                     const one =
-                      activeCategory === "flat"
+                      activeCategory === "flats_rentals" || activeCategory === "flat"
                         ? flatOffer === "sale"
                           ? "flat for sale"
                           : "flat on rent"
                         : "property";
                     const many =
-                      activeCategory === "flat"
+                      activeCategory === "flats_rentals" || activeCategory === "flat"
                         ? flatOffer === "sale"
                           ? "flats for sale"
                           : "flats on rent"
@@ -445,7 +494,22 @@ export function HomePage() {
           )}
         </div>
 
-        {isLoading ? (
+        {activeCategory === "cleaning" ? (
+          filteredCleaningServices.length > 0 ? (
+            <div className="home-results-list" id="homeResultsList">
+              {filteredCleaningServices.map((service) => (
+                <CleaningServiceCard key={service.id} service={service} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="No cleaning services match your search"
+              message="Try clearing the search box to see all 5 cleaning packages."
+              actionText="Show All Cleaning Services"
+              onAction={() => setSearchQuery("")}
+            />
+          )
+        ) : isLoading ? (
           <LoadingState message="Finding verified stays..." />
         ) : filteredProperties.length > 0 ? (
           <div className="home-results-list" id="homeResultsList">
@@ -456,7 +520,7 @@ export function HomePage() {
                 activeHub={activeHub}
                 isSaved={savedIds.includes(building.id)}
                 onToggleSave={handleToggleSave}
-                isDaily={activeCategory === "hotel"}
+                isDaily={activeCategory === "hotels_stays" || activeCategory === "event_spaces" || activeCategory === "hotel"}
               />
             ))}
           </div>
